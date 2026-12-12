@@ -3,4 +3,4 @@
 I'm a student at Phillips Academy interested in mathematics, physics, and scientific computing. My work focuses on computational modeling, numerical methods, and data-driven inference, particularly in spatial biology, fluid dynamics, and signal processing.
 
 
-Check out my website at https://jiayuelliesu.github.io/
+Check out my website at https://jiayuelliesu.github.io/ to learn more about me!
