@@ -1,0 +1,48 @@
+name: Contribution snake
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/snake.yml]
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  animate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: JiayuEllieSu
+          outputs: |
+            dist/snake.svg
+            dist/snake-dark.svg?palette=github-dark
+      - uses: actions/checkout@v4
+        with:
+          path: profile
+          ref: main
+      - name: Publish animation
+        run: |
+          test -s dist/snake.svg && test -s dist/snake-dark.svg || exit 1
+          cd profile
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p assets
+          cp ../dist/snake*.svg assets/
+          if ! git ls-files --error-unmatch assets/snake.svg >/dev/null 2>&1 && ! grep -q 'assets/snake.svg' README.md; then
+            cat >> README.md <<'EOF'
+
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="./assets/snake-dark.svg">
+            <img alt="Snake eating my GitHub contributions" src="./assets/snake.svg">
+          </picture>
+          EOF
+          fi
+          git add assets/snake.svg assets/snake-dark.svg README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh contribution snake"
+          git push origin HEAD:main
